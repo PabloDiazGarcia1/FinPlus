@@ -1,0 +1,15 @@
+# Entornos y archivos temporales
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Datos y resultados generados
+datos/
+procesado/
+resultados/*
+!resultados/.gitkeep
+
+# Configuración local
+.DS_Store
