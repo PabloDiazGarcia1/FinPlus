@@ -6,9 +6,9 @@ Estudiamos si una revisión del 10 % de la cartera puede concentrar más casos m
 
 ## Entregables
 
-- [Memoria técnica](documentación/Memoria_tecnica.pdf) y [presentación](documentación/Presentacion_FinPlus.pdf) con [versión editable](documentación/Presentacion_FinPlus.pptx).
+- [Memoria técnica](documentación/Memoria_tecnica.pdf) y [presentación](Presentacion_FinPlus.pdf) con [versión editable](Presentacion_FinPlus.pptx).
 - [Dashboard](dashboard/Dashboard.html). Descarga el HTML y ábrelo en un navegador. Funciona sin conexión con los agregados incorporados.
-- [Arquitectura](documentación/Arquitectura.md), [análisis y KPIs](documentación/EDA_KPIs.md), [modelización](documentación/Modelizacion.md) y [seguimiento](documentación/Seguimiento.md).
+- [Arquitectura](documentación/Arquitectura.md), [análisis y KPIs](EDA_KPIs.md), [modelización](documentación/Modelizacion.md) y [seguimiento](documentación/Seguimiento.md).
 - [Notebook de resultados](Exploracion.ipynb). Las salidas guardadas permiten revisar los cálculos antes de ejecutar.
 
 | Integrante | Responsabilidad |
