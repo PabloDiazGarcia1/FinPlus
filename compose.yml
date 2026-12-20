@@ -1,9 +1,9 @@
-
 services:
   finplus:
     build: .
     container_name: finplus
     volumes:
-      - ./datos:/app/datos
+      - ./datos:/app/datos:ro
       - ./procesado:/app/procesado
       - ./resultados:/app/resultados
+      - ./dashboard:/app/dashboard
