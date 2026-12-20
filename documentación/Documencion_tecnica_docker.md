@@ -1,80 +1,51 @@
-# Documentación técnica – Configuración Docker de FinPlus
+# Ejecución de FinPlus con Docker
 
-## 1. Objetivo
+Usamos un único servicio de ejecución por lotes. La imagen instala Java 21 y libgomp1 sobre Python 3.12 en Debian Trixie. Las versiones de PySpark, NumPy, pandas, SciPy y scikit-learn proceden de requirements.txt. La imagen incluye el código y la plantilla HTML. Los archivos de clientes se leen desde el equipo anfitrión.
 
-El objetivo de esta configuración es facilitar la ejecución del proyecto FinPlus en un entorno controlado, evitando tener que instalar manualmente todas las dependencias de Python en cada equipo.
+| Carpeta local | Ruta del contenedor | Uso |
+|---|---|---|
+| datos | /app/datos | Solo lectura de CLIENTS.csv y BEHAVIOURAL.csv |
+| procesado | /app/procesado | Parquet y exportación intermedia |
+| resultados | /app/resultados | Agregados CSV, JSON y TXT |
+| dashboard | /app/dashboard | HTML generado en cada ejecución |
 
-Para ello se utiliza Docker, que permite preparar el entorno de ejecución, y Docker Compose, que facilita la construcción y el arranque del contenedor.
+## Cómo interpretar las rutas en Windows
 
-## 2. Archivos de configuración
+Desde la carpeta del proyecto en PowerShell, `.\datos` corresponde a la carpeta del equipo que el contenedor lee como `/app/datos`. Las rutas de la segunda columna pertenecen al entorno Linux de Docker Desktop. No hay que crear una carpeta C:\app ni cambiar las barras del Dockerfile o de compose.yml. Las rutas relativas permiten usar el proyecto aunque el nombre de usuario o la unidad de Windows cambien.
 
-La configuración está formada por cuatro archivos:
+## Ejecución inicial
 
-- **Dockerfile:** define cómo se construye la imagen del proyecto. Prepara el entorno de Python, instala las dependencias y copia los archivos necesarios.
-- **requirements.txt:** recoge las librerías que necesita el proyecto y sus versiones.
-- **.dockerignore:** indica qué archivos y carpetas no es necesario incluir al construir la imagen.
-- **compose.yml:** define cómo se inicia el contenedor y qué carpetas del proyecto se conectan con él.
+Sigue primero los pasos del [README](../README.md) con Docker Desktop abierto y el motor de contenedores Linux activo. Comprueba el motor con `docker info --format '{{.OSType}}'`. Si utilizas WSL 2, consulta su estado con `wsl --status`. La instalación y los requisitos de Windows se detallan en la [guía de Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/).
 
-## 3. Dependencias
+Desde PowerShell, comprueba los dos archivos y la configuración antes de ejecutar.
 
-El archivo `requirements.txt` incluye las siguientes librerías:
-
-- PySpark 3.5.6
-- NumPy 2.3.5
-- SciPy 1.17.0
-- Pandas 2.2.3
-- Scikit-learn 1.8.0
-
-De esta forma, se intenta mantener el mismo entorno de trabajo entre los distintos equipos.
-
-## 4. Funcionamiento de Docker Compose
-
-El archivo `compose.yml` permite construir la imagen a partir del Dockerfile y arrancar el contenedor con una configuración común.
-
-Además, conecta las carpetas locales con las carpetas correspondientes dentro del contenedor:
-
-- `datos`: contiene los datos de entrada.
-- `procesado`: almacena los datos procesados.
-- `resultados`: recoge los archivos generados durante la ejecución.
-
-Estas conexiones permiten conservar los archivos generados en el equipo, incluso después de detener o eliminar el contenedor.
-
-## 5. Ejecución del proyecto
-
-Para iniciar el proyecto hay que abrir una terminal en la carpeta principal de FinPlus y ejecutar:
-
-```bash
-docker compose up --build
+```powershell
+Get-Item .\datos\CLIENTS.csv, .\datos\BEHAVIOURAL.csv
+docker compose config
+docker compose up --build --abort-on-container-exit --exit-code-from finplus
+$codigo = $LASTEXITCODE
+Write-Output "Código de salida del servicio: $codigo"
 ```
 
-Este comando construye la imagen si es necesario y arranca el contenedor.
+Un código 0 junto con el mensaje final acredita que el proceso terminó. Si falla, ejecuta `docker compose logs --tail 100 finplus` antes de usar `docker compose down`. La referencia de [Docker Compose](https://docs.docker.com/reference/cli/docker/compose/up/) explica cómo se recoge el código de salida del servicio.
 
-El Dockerfile tiene configurado como comando de inicio:
+## Qué ejecuta cada integrante
 
-```dockerfile
-CMD ["python", "src/run_pipeline.py"]
-```
+El programa src/run_pipeline.py ejecuta las cuatro etapas en el orden de la tabla. Para repetir una parte concreta, usa la siguiente orden de PowerShell desde la raíz, después de construir la imagen. Si cambias el código, ejecuta primero `docker compose build finplus`.
+
+| Etapa | Comando independiente | Requisito |
+|---|---|---|
+| ETL de Pablo | `docker compose run --rm finplus python src/etl.py` | CSV originales en datos |
+| EDA y panel de Alessandro | `docker compose run --rm finplus python src/eda.py` | Exportación en procesado/muestra |
+| Modelos de Eduardo | `docker compose run --rm finplus python src/modelo.py` | Exportación en procesado/muestra |
+| Comprobaciones del equipo | `docker compose run --rm finplus python src/verificar.py` | Salidas de las tres etapas anteriores |
 
 
-Para detener el contenedor se utiliza:
-
-```bash
+```powershell
+docker compose run --rm finplus python src/verificar.py
+if ($LASTEXITCODE -ne 0) { throw "Revisa las salidas antes de continuar" }
+Get-ChildItem .\resultados
+Get-Content .\resultados\seleccion.txt -Encoding UTF8
+Invoke-Item .\dashboard\Dashboard.html
 docker compose down
-```
-
-## 6. Estructura de los archivos
-
-Los archivos principales de configuración quedan organizados de la siguiente manera:
-
-```text
-FinPlus/
-├── src/
-│   └── run_pipeline.py
-├── datos/
-├── procesado/
-├── resultados/
-├── .dockerignore
-├── Dockerfile
-├── requirements.txt
-└── compose.yml
 ```
