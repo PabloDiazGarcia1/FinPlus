@@ -1,0 +1,60 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FinPlus · Cartera</title>
+<style>
+:root{--ink:#1f3442;--muted:#667783;--line:#d5dde1;--paper:#f7f8f6;--white:#fff;--accent:#176b65;--accent-soft:#e7f0ed;--warm:#b36b3d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Arial,Helvetica,sans-serif}
+main{max-width:1320px;margin:0 auto;padding:34px 38px 28px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-bottom:22px;border-bottom:2px solid var(--ink)}
+header b{display:block;color:var(--accent);font-size:12px;letter-spacing:1.6px;font-weight:700}
+h1{font-size:30px;line-height:1.15;letter-spacing:-.6px;margin:9px 0 7px;font-weight:650}
+.subhead{margin:0;color:var(--muted);font-size:14px;max-width:760px}
+button,select{font:inherit;border:1px solid #aebbc2;border-radius:3px;padding:9px 12px;background:var(--white);color:var(--ink)}
+button{cursor:pointer;background:var(--ink);border-color:var(--ink);color:#fff;font-size:13px}
+button:hover{background:var(--accent);border-color:var(--accent)}
+.filters{display:flex;align-items:end;flex-wrap:wrap;gap:12px 18px;padding:18px 0;border-bottom:1px solid var(--line)}
+.filters label{display:flex;flex-direction:column;gap:5px;font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:700}
+.filters select{min-width:145px;text-transform:none;letter-spacing:0;font-weight:400}
+.filters button{margin-left:auto}
+.k{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:20px 0 8px;background:var(--white);border:1px solid var(--line)}
+.k div{min-width:0;padding:15px 16px;border-right:1px solid var(--line)}
+.k div:last-child{border-right:0}
+.k div{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.55px}
+.k strong{display:block;margin-top:5px;color:var(--ink);font-size:22px;letter-spacing:-.4px;font-weight:650;white-space:nowrap}
+#nota{margin:10px 0 22px;padding:10px 13px;border-left:3px solid var(--warm);background:#f1eee8;color:#4d5b62;font-size:13px}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article{padding:17px 19px 16px;background:var(--white);border:1px solid var(--line);border-radius:2px;min-width:0}
+h2{font-size:14px;letter-spacing:.1px;margin:0 0 13px;padding-bottom:9px;border-bottom:1px solid var(--line);font-weight:700}
+.bar{display:grid;grid-template-columns:122px minmax(30px,1fr) 76px;align-items:center;gap:10px;font-size:12px;min-height:30px;color:#40535e}
+.bar span{text-align:right;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+i{height:8px;background:#edf0ef;display:block}
+em{display:block;height:100%;background:var(--accent)}
+small,footer{color:var(--muted)}
+footer{margin-top:22px;padding-top:13px;border-top:1px solid var(--line);font-size:11px;line-height:1.65}
+@media(max-width:900px){main{padding:24px 20px}.k{grid-template-columns:repeat(3,minmax(0,1fr))}.k div:nth-child(3){border-right:0}.k div:nth-child(-n+3){border-bottom:1px solid var(--line)}}
+@media(max-width:650px){main{padding:18px 13px}header{display:block}header button{margin-top:15px}.subhead{font-size:13px}.k{grid-template-columns:repeat(2,minmax(0,1fr))}.k div{border-bottom:1px solid var(--line)}.k div:nth-child(odd){border-right:1px solid var(--line)}.k div:nth-child(even){border-right:0}.k div:nth-last-child(-n+2){border-bottom:0}section{grid-template-columns:1fr}.filters button{margin-left:0}.bar{grid-template-columns:105px minmax(25px,1fr) 68px}}
+@media print{body{background:#fff}main{padding:0;max-width:none}header button,.filters button{display:none}article,.k{break-inside:avoid}*{print-color-adjust:exact}}
+</style><main><header><div><b>FINPLUS &nbsp; / &nbsp; ANÁLISIS DE CARTERA</b><h1>Cartera y cumplimiento contractual</h1><p class="subhead">Lectura de la cartera por producto, canal y perfil de cliente. Los indicadores se actualizan al aplicar los filtros.</p></div><button onclick="window.print()">Imprimir informe</button></header>
+<div class="filters"></div><div class="k"></div><p id="nota"></p><section></section>
+<footer>La marca corresponde al valor 1 de NON_COMPLIANT_CONTRACT. Su significado y horizonte requieren confirmación. El intervalo de Wilson del 95 % supone observaciones independientes y no corrige sesgos de cobertura. Las barras parten de cero y usan el máximo de cada gráfico. Pasa el cursor por cada fila para ver la base.<br>Fuentes internas · CLIENTS y BEHAVIOURAL · Tarjetas del 08/12/2013 al 31/12/2021. Cada cliente con registros pesa lo mismo en el saldo medio.</footer></main>
+<script>
+const data=DATOS_JSON, q=s=>document.querySelector(s), sum=(a,f)=>a.reduce((s,x)=>s+x[f],0), num=(x,d=0)=>x.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d}), pct=x=>num(100*x,2)+' %', n=a=>sum(a,'n'),rate=a=>sum(a,'m')/n(a),covered=a=>a.filter(x=>x.tarjeta=='Con registros'),cov=a=>n(covered(a))/n(a),eur=x=>num(x)+' €'
+const dims={producto:'Producto',canal:'Canal',tarjeta:'Tarjeta',edad:'Edad'}
+const values=(a,k)=>[...new Set(a.map(x=>x[k]))]
+q('.filters').innerHTML=Object.entries(dims).map(([k,v])=>'<label>'+v+'<select id="'+k+'"><option value="">Todos</option>'+values(data,k).map(t=>'<option>'+t+'</option>').join('')+'</select></label>').join('')+'<button id="reset">Restablecer</button>'
+function render(){
+const a=data.filter(x=>Object.keys(dims).every(k=>!q('#'+k).value||q('#'+k).value==x[k])),N=n(a),b=covered(a)
+q('section').innerHTML='';q('.k').innerHTML=''
+if(!N){q('#nota').textContent='Sin clientes para esta combinación. Amplía los filtros.';return}
+const p=rate(a),z=1.96,h=z*Math.sqrt(p*(1-p)/N+z*z/(4*N*N)),u=p+z*z/(2*N),v=1+z*z/N
+q('.k').innerHTML=Object.entries({'Clientes':num(N),'Marcas':num(sum(a,'m')),'Tasa de marca':pct(p),'Con registros':pct(cov(a)),'Importe medio':eur(sum(a,'eur')/N),'Saldo medio':n(b)?eur(sum(b,'saldo')/n(b)):'Sin datos'}).map(([k,x])=>'<div>'+k+'<strong>'+x+'</strong></div>').join('')
+q('#nota').innerHTML='Intervalo de referencia para la tasa <b>'+pct((u-h)/v)+' – '+pct((u+h)/v)+'</b> · '+num(n(b))+' clientes con datos de tarjeta. '+(N<100?'Base pequeña. Interpreta con cautela.':'La ausencia de registros no implica saldo cero.')
+function chart(title,k,fn,fmt=pct){
+let rows=values(a,k).map(t=>{let s=a.filter(x=>x[k]==t);return [t,fn(s),n(s),sum(s,'m')]})
+let max=Math.max(...rows.map(x=>x[1]))||1
+q('section').insertAdjacentHTML('beforeend','<article><h2>'+title+'</h2>'+rows.map(([t,r,c,m])=>'<div class="bar" title="'+num(c)+' clientes · '+num(m)+' marcas"><div>'+t+'</div><i><em style="width:'+100*r/max+'%"></em></i><span>'+fmt(r)+'</span></div>').join('')+'</article>')}
+chart('Clientes por producto','producto',n,num);chart('Tasa de marca por producto','producto',rate)
+chart('Tasa de marca por edad','edad',rate);chart('Tasa de marca por importe (€)','importe',rate)
+chart('Cobertura de tarjetas por canal','canal',cov);chart('Tasa de marca según cobertura','tarjeta',rate)
+}
+document.querySelectorAll('select').forEach(s=>s.onchange=render);q('#reset').onclick=()=>{document.querySelectorAll('select').forEach(s=>s.value='');render()};render()
+</script></html>
